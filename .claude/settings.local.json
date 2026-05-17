@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git *)",
+      "Bash(pip --version)",
+      "Bash(uv --version)",
+      "Bash(uv help *)",
+      "Bash(python -c \"import pydantic; print\\(pydantic.__version__\\)\")",
+      "Bash(python -c \"import opentelemetry; print\\(opentelemetry.__version__\\)\")",
+      "Bash(python -c \"import fastapi; print\\(fastapi.__version__\\)\")",
+      "Bash(python -c \"import typer; print\\(typer.__version__\\)\")",
+      "Bash(python *)"
+    ]
+  }
+}
