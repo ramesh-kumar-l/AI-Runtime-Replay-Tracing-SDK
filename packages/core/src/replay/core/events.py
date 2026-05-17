@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -25,8 +25,13 @@ class TokenUsage(BaseModel):
     total_tokens: int = 0
 
     @classmethod
-    def from_dict(cls, d: dict[str, int]) -> "TokenUsage":
-        return cls(**{k: d.get(k, 0) for k in ("prompt_tokens", "completion_tokens", "total_tokens")})
+    def from_dict(cls, d: dict[str, int]) -> TokenUsage:
+        return cls(
+            **{
+                k: d.get(k, 0)
+                for k in ("prompt_tokens", "completion_tokens", "total_tokens")
+            }
+        )
 
 
 class PromptEvent(BaseEvent):
@@ -34,14 +39,14 @@ class PromptEvent(BaseEvent):
 
     event_type: EventType = EventType.PROMPT
     model: str
-    provider: Optional[str] = None
+    provider: str | None = None
     prompt: str
-    response: Optional[str] = None
-    token_usage: Optional[TokenUsage] = None
-    latency_ms: Optional[float] = None
-    finish_reason: Optional[str] = None
-    temperature: Optional[float] = None
-    system_prompt: Optional[str] = None
+    response: str | None = None
+    token_usage: TokenUsage | None = None
+    latency_ms: float | None = None
+    finish_reason: str | None = None
+    temperature: float | None = None
+    system_prompt: str | None = None
 
 
 class ToolCallEvent(BaseEvent):
@@ -50,10 +55,10 @@ class ToolCallEvent(BaseEvent):
     event_type: EventType = EventType.TOOL_CALL
     tool_name: str
     tool_input: dict[str, Any] = Field(default_factory=dict)
-    tool_output: Optional[Any] = None
+    tool_output: Any | None = None
     success: bool = True
-    error_message: Optional[str] = None
-    duration_ms: Optional[float] = None
+    error_message: str | None = None
+    duration_ms: float | None = None
 
 
 class MemoryEvent(BaseEvent):
@@ -61,7 +66,7 @@ class MemoryEvent(BaseEvent):
 
     event_type: EventType = EventType.MEMORY_READ
     memory_key: str
-    value_summary: Optional[str] = None
+    value_summary: str | None = None
     operation: str = "read"  # "read" | "write" | "delete"
 
 

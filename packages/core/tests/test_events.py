@@ -1,7 +1,7 @@
 import pytest
 
 from replay.core.enums import EventType
-from replay.core.events import PromptEvent, ToolCallEvent, TokenUsage
+from replay.core.events import PromptEvent, TokenUsage, ToolCallEvent
 from replay.core.utils import generate_span_id, generate_trace_id
 
 
@@ -60,6 +60,8 @@ def test_tool_call_event_failure() -> None:
 
 
 def test_token_usage_from_dict() -> None:
-    usage = TokenUsage.from_dict({"prompt_tokens": 5, "completion_tokens": 15, "total_tokens": 20})
+    usage = TokenUsage.from_dict(
+        {"prompt_tokens": 5, "completion_tokens": 15, "total_tokens": 20}
+    )
     assert usage.prompt_tokens == 5
     assert usage.total_tokens == 20

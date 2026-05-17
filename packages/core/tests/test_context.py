@@ -1,5 +1,3 @@
-import pytest
-
 from replay.core.context import SpanContext, TraceContext
 from replay.core.utils import generate_span_id, generate_trace_id
 
@@ -15,8 +13,12 @@ def test_span_context_invalid_sentinel() -> None:
 
 
 def test_span_context_is_sampled() -> None:
-    sampled = SpanContext(trace_id=generate_trace_id(), span_id=generate_span_id(), trace_flags=1)
-    not_sampled = SpanContext(trace_id=generate_trace_id(), span_id=generate_span_id(), trace_flags=0)
+    sampled = SpanContext(
+        trace_id=generate_trace_id(), span_id=generate_span_id(), trace_flags=1
+    )
+    not_sampled = SpanContext(
+        trace_id=generate_trace_id(), span_id=generate_span_id(), trace_flags=0
+    )
     assert sampled.is_sampled
     assert not not_sampled.is_sampled
 

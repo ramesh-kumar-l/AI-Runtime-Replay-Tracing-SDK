@@ -1,6 +1,6 @@
 import secrets
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 def generate_trace_id() -> str:
@@ -15,7 +15,7 @@ def generate_span_id() -> str:
 
 def utcnow() -> datetime:
     """Return the current UTC datetime with timezone info."""
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def ms_between(start: datetime, end: datetime) -> float:

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Optional
+from typing import Self
 
 from replay.core.events import BaseEvent
 from replay.core.models import Trace
@@ -27,7 +27,7 @@ class StorageBackend(ABC):
         """Persist a trace (upsert semantics — safe to call multiple times)."""
 
     @abstractmethod
-    async def get_trace(self, trace_id: str) -> Optional[Trace]:
+    async def get_trace(self, trace_id: str) -> Trace | None:
         """Return a trace by ID, or None if not found."""
 
     @abstractmethod
@@ -35,7 +35,7 @@ class StorageBackend(ABC):
         self,
         limit: int = 50,
         offset: int = 0,
-        service_name: Optional[str] = None,
+        service_name: str | None = None,
     ) -> list[Trace]:
         """Return a paginated list of traces, newest first."""
 
@@ -55,11 +55,11 @@ class StorageBackend(ABC):
     async def get_events(
         self,
         trace_id: str,
-        span_id: Optional[str] = None,
+        span_id: str | None = None,
     ) -> list[BaseEvent]:
         """Return all events for a trace, optionally filtered by span."""
 
-    async def __aenter__(self) -> "StorageBackend":
+    async def __aenter__(self) -> Self:
         await self.initialize()
         return self
 

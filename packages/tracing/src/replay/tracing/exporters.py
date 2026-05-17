@@ -4,13 +4,10 @@ from __future__ import annotations
 
 import asyncio
 import json
-from typing import Optional
 
 from replay.core.models import Span, Trace
-from replay.core.utils import generate_trace_id, utcnow
 from replay.storage.base import StorageBackend
 from replay.tracing.processor import SpanProcessor
-from replay.tracing.span import LiveSpan
 
 
 class ConsoleExporter(SpanProcessor):
@@ -37,7 +34,7 @@ class StorageExporter(SpanProcessor):
 
     def __init__(self, backend: StorageBackend) -> None:
         self._backend = backend
-        self._loop: Optional[asyncio.AbstractEventLoop] = None
+        self._pending: list[asyncio.Task[None]] = []
 
     def on_end(self, span: Span) -> None:
         trace = Trace(
@@ -47,10 +44,16 @@ class StorageExporter(SpanProcessor):
         )
         try:
             loop = asyncio.get_running_loop()
-            loop.create_task(self._backend.save_trace(trace))
+            task = loop.create_task(self._backend.save_trace(trace))
+            self._pending.append(task)
+            task.add_done_callback(self._pending.remove)
         except RuntimeError:
             # No running event loop — caller is synchronous; run blocking.
             asyncio.run(self._backend.save_trace(trace))
 
     async def flush_trace(self, trace: Trace) -> None:
         await self._backend.save_trace(trace)
+
+    async def shutdown(self) -> None:
+        if self._pending:
+            await asyncio.gather(*list(self._pending), return_exceptions=True)

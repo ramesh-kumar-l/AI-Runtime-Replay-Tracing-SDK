@@ -1,0 +1,29 @@
+[project]
+name = "replay-replay-engine"
+version = "0.1.0"
+description = "Deterministic replay engine for the Replay SDK"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Replay SDK Authors" }]
+keywords = ["ai", "replay", "determinism", "tracing", "debugging"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Typing :: Typed",
+]
+dependencies = [
+    "replay-core>=0.1.0",
+    "replay-storage>=0.1.0",
+    "replay-tracing>=0.1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/replay/replay_engine"]
+
+[tool.hatch.build.targets.wheel.sources]
+"src" = ""

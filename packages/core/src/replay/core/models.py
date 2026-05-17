@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -22,25 +22,25 @@ class Span(BaseModel):
 
     id: str = Field(default_factory=generate_span_id)
     trace_id: str
-    parent_span_id: Optional[str] = None
+    parent_span_id: str | None = None
     name: str
     kind: SpanKind = SpanKind.INTERNAL
     start_time: datetime
-    end_time: Optional[datetime] = None
+    end_time: datetime | None = None
     status: SpanStatus = SpanStatus.UNSET
-    status_message: Optional[str] = None
+    status_message: str | None = None
     attributes: dict[str, Any] = Field(default_factory=dict)
     events: list[SpanEvent] = Field(default_factory=list)
 
     model_config = {"frozen": True}
 
     @property
-    def duration_ms(self) -> Optional[float]:
+    def duration_ms(self) -> float | None:
         if self.end_time is None:
             return None
         return (self.end_time - self.start_time).total_seconds() * 1000.0
 
-    def with_status(self, status: SpanStatus, message: Optional[str] = None) -> "Span":
+    def with_status(self, status: SpanStatus, message: str | None = None) -> Span:
         return self.model_copy(update={"status": status, "status_message": message})
 
 
@@ -48,9 +48,9 @@ class TraceMetadata(BaseModel):
     """Service-level metadata attached to every trace."""
 
     service_name: str = "unknown"
-    service_version: Optional[str] = None
-    environment: Optional[str] = None
-    host: Optional[str] = None
+    service_version: str | None = None
+    environment: str | None = None
+    host: str | None = None
     tags: dict[str, str] = Field(default_factory=dict)
 
 
@@ -65,7 +65,7 @@ class Trace(BaseModel):
     schema_version: str = "1.0"
 
     @model_validator(mode="after")
-    def _validate_root_span_exists(self) -> "Trace":
+    def _validate_root_span_exists(self) -> Trace:
         if self.spans:
             ids = {s.id for s in self.spans}
             if self.root_span_id not in ids:
@@ -74,7 +74,7 @@ class Trace(BaseModel):
                 )
         return self
 
-    def get_span(self, span_id: str) -> Optional[Span]:
+    def get_span(self, span_id: str) -> Span | None:
         for span in self.spans:
             if span.id == span_id:
                 return span
@@ -84,11 +84,11 @@ class Trace(BaseModel):
         return [s for s in self.spans if s.parent_span_id == span_id]
 
     @property
-    def root_span(self) -> Optional[Span]:
+    def root_span(self) -> Span | None:
         return self.get_span(self.root_span_id)
 
     @property
-    def duration_ms(self) -> Optional[float]:
+    def duration_ms(self) -> float | None:
         root = self.root_span
         return root.duration_ms if root else None
 
@@ -107,9 +107,9 @@ class TraceEvent(BaseModel):
     id: str = Field(default_factory=generate_span_id)
     trace_id: str = Field(default_factory=generate_trace_id)
     span_id: str = Field(default_factory=generate_span_id)
-    parent_span_id: Optional[str] = None
+    parent_span_id: str | None = None
     name: str
     timestamp: datetime = Field(default_factory=utcnow)
-    duration_ms: Optional[float] = None
+    duration_ms: float | None = None
     attributes: dict[str, Any] = Field(default_factory=dict)
     status: SpanStatus = SpanStatus.UNSET

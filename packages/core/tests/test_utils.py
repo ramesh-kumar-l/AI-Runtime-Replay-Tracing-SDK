@@ -1,7 +1,5 @@
 import re
-from datetime import timezone
-
-import pytest
+from datetime import UTC
 
 from replay.core.utils import generate_span_id, generate_trace_id, ms_between, utcnow
 
@@ -35,11 +33,12 @@ def test_generate_span_id_unique() -> None:
 def test_utcnow_is_timezone_aware() -> None:
     now = utcnow()
     assert now.tzinfo is not None
-    assert now.tzinfo == timezone.utc
+    assert now.tzinfo == UTC
 
 
 def test_ms_between() -> None:
     from datetime import datetime, timedelta
-    start = datetime(2024, 1, 1, tzinfo=timezone.utc)
+
+    start = datetime(2024, 1, 1, tzinfo=UTC)
     end = start + timedelta(milliseconds=1234.5)
     assert abs(ms_between(start, end) - 1234.5) < 0.01

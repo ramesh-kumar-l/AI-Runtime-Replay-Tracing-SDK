@@ -1,0 +1,17 @@
+[project]
+name = "replay-security"
+version = "0.1.0"
+description = "PII masking and secret redaction for the Replay SDK"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+dependencies = ["replay-core>=0.1.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/replay/security"]
+
+[tool.hatch.build.targets.wheel.sources]
+"src" = ""

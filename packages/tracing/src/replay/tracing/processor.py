@@ -15,7 +15,7 @@ class SpanProcessor(ABC):
     are called in registration order.
     """
 
-    def on_start(self, span: LiveSpan) -> None:
+    def on_start(self, span: LiveSpan) -> None:  # noqa: B027
         """Called immediately when a span is started. Default is no-op."""
 
     @abstractmethod
@@ -26,7 +26,7 @@ class SpanProcessor(ABC):
         """Flush any buffered spans. Returns True if all spans were flushed."""
         return True
 
-    async def shutdown(self) -> None:
+    async def shutdown(self) -> None:  # noqa: B027
         """Perform any cleanup. Called once when the tracer shuts down."""
 
 

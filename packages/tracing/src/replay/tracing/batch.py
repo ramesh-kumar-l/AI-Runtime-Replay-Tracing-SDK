@@ -3,12 +3,9 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Optional
 
-from replay.core.models import Span, Trace, TraceMetadata
-from replay.core.utils import generate_trace_id
+from replay.core.models import Span
 from replay.tracing.processor import SpanProcessor
-from replay.tracing.span import LiveSpan
 
 
 class BatchSpanProcessor(SpanProcessor):
@@ -33,7 +30,7 @@ class BatchSpanProcessor(SpanProcessor):
         self._max_batch_size = max_batch_size
         self._schedule_delay_s = schedule_delay_ms / 1000.0
         self._queue: asyncio.Queue[Span] = asyncio.Queue()
-        self._flush_task: Optional[asyncio.Task[None]] = None
+        self._flush_task: asyncio.Task[None] | None = None
         self._shutdown = False
         # Start the background flush loop when an event loop is available.
         try:
@@ -60,7 +57,7 @@ class BatchSpanProcessor(SpanProcessor):
         if self._queue.qsize() >= self._max_batch_size:
             try:
                 loop = asyncio.get_running_loop()
-                loop.create_task(self._drain())
+                loop.create_task(self._drain())  # noqa: RUF006
             except RuntimeError:
                 pass
 
@@ -83,7 +80,7 @@ class BatchSpanProcessor(SpanProcessor):
         try:
             await asyncio.wait_for(self._drain(), timeout=timeout_ms / 1000.0)
             return True
-        except asyncio.TimeoutError:
+        except TimeoutError:
             return False
 
     async def shutdown(self) -> None:

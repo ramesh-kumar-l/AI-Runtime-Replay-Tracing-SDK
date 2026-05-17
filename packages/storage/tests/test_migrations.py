@@ -1,7 +1,6 @@
-import pytest
 import aiosqlite
 
-from replay.storage.migrations import run_migrations, MIGRATIONS
+from replay.storage.migrations import MIGRATIONS, run_migrations
 
 
 async def test_migrations_run_on_empty_db(tmp_path) -> None:

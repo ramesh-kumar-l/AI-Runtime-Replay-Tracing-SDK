@@ -2,18 +2,17 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 from replay.sdk.config import ReplayConfig
 from replay.storage.sqlite import SQLiteBackend
 from replay.tracing.batch import BatchSpanProcessor
 from replay.tracing.exporters import ConsoleExporter, StorageExporter
+from replay.tracing.processor import SpanProcessor
 from replay.tracing.tracer import Tracer
 
-_global_client: Optional["ReplayClient"] = None
+_global_client: ReplayClient | None = None
 
 
-def get_client() -> Optional["ReplayClient"]:
+def get_client() -> ReplayClient | None:
     return _global_client
 
 
@@ -34,21 +33,21 @@ class ReplayClient:
             ...
     """
 
-    def __init__(self, config: Optional[ReplayConfig] = None) -> None:
+    def __init__(self, config: ReplayConfig | None = None) -> None:
         self.config = config or ReplayConfig()
-        self._backend: Optional[SQLiteBackend] = None
-        self._tracer: Optional[Tracer] = None
+        self._backend: SQLiteBackend | None = None
+        self._tracer: Tracer | None = None
         self._initialized = False
 
     @classmethod
     def configure(
         cls,
         *,
-        service_name: Optional[str] = None,
-        storage_url: Optional[str] = None,
+        service_name: str | None = None,
+        storage_url: str | None = None,
         console_export: bool = False,
-        config: Optional[ReplayConfig] = None,
-    ) -> "ReplayClient":
+        config: ReplayConfig | None = None,
+    ) -> ReplayClient:
         """Create, configure, and set as the global client. Call once at startup."""
         global _global_client
         cfg = config or ReplayConfig(
@@ -66,7 +65,7 @@ class ReplayClient:
         self._backend = SQLiteBackend(self.config.db_path())
         await self._backend.initialize()
 
-        processors = []
+        processors: list[SpanProcessor] = []
         if self.config.console_export:
             processors.append(ConsoleExporter())
 
@@ -107,7 +106,7 @@ class ReplayClient:
             raise RuntimeError("ReplayClient not initialized.")
         return self._backend
 
-    async def __aenter__(self) -> "ReplayClient":
+    async def __aenter__(self) -> ReplayClient:
         await self.initialize()
         return self
 

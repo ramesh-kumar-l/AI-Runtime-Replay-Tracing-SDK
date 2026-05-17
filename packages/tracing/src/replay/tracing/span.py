@@ -2,21 +2,19 @@
 
 from __future__ import annotations
 
-import time
-from contextlib import contextmanager
 from contextvars import ContextVar, Token
-from datetime import datetime, timezone
-from typing import Any, Generator, Optional
+from datetime import datetime
+from typing import Any
 
 from replay.core.enums import SpanKind, SpanStatus
 from replay.core.models import Span, SpanEvent
 from replay.core.utils import generate_span_id, utcnow
 
 # The currently active span in this async context / thread.
-_current_span: ContextVar[Optional["LiveSpan"]] = ContextVar("_current_span", default=None)
+_current_span: ContextVar[LiveSpan | None] = ContextVar("_current_span", default=None)
 
 
-def get_current_span() -> Optional["LiveSpan"]:
+def get_current_span() -> LiveSpan | None:
     return _current_span.get()
 
 
@@ -30,9 +28,9 @@ class LiveSpan:
         self,
         name: str,
         trace_id: str,
-        parent_span_id: Optional[str] = None,
+        parent_span_id: str | None = None,
         kind: SpanKind = SpanKind.INTERNAL,
-        attributes: Optional[dict[str, Any]] = None,
+        attributes: dict[str, Any] | None = None,
     ) -> None:
         self.id = generate_span_id()
         self.trace_id = trace_id
@@ -40,13 +38,13 @@ class LiveSpan:
         self.name = name
         self.kind = kind
         self.start_time: datetime = utcnow()
-        self.end_time: Optional[datetime] = None
+        self.end_time: datetime | None = None
         self.status: SpanStatus = SpanStatus.UNSET
-        self.status_message: Optional[str] = None
+        self.status_message: str | None = None
         self.attributes: dict[str, Any] = dict(attributes or {})
         self.events: list[SpanEvent] = []
         self._ended = False
-        self._ctx_token: Optional[Token["LiveSpan | None"]] = None
+        self._ctx_token: Token[LiveSpan | None] | None = None
 
     # ------------------------------------------------------------------
     # Mutation helpers
@@ -56,11 +54,11 @@ class LiveSpan:
         if not self._ended:
             self.attributes[key] = value
 
-    def add_event(self, name: str, attributes: Optional[dict[str, Any]] = None) -> None:
+    def add_event(self, name: str, attributes: dict[str, Any] | None = None) -> None:
         if not self._ended:
             self.events.append(SpanEvent(name=name, attributes=attributes or {}))
 
-    def set_status(self, status: SpanStatus, message: Optional[str] = None) -> None:
+    def set_status(self, status: SpanStatus, message: str | None = None) -> None:
         if not self._ended:
             self.status = status
             self.status_message = message
@@ -104,7 +102,7 @@ class LiveSpan:
     # Context manager protocol (sync)
     # ------------------------------------------------------------------
 
-    def __enter__(self) -> "LiveSpan":
+    def __enter__(self) -> LiveSpan:
         self._ctx_token = _current_span.set(self)
         return self
 
@@ -119,7 +117,7 @@ class LiveSpan:
     # Context manager protocol (async)
     # ------------------------------------------------------------------
 
-    async def __aenter__(self) -> "LiveSpan":
+    async def __aenter__(self) -> LiveSpan:
         self._ctx_token = _current_span.set(self)
         return self
 

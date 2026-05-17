@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -15,10 +15,10 @@ class SpanDiff(BaseModel):
 
     kind: DiffKind
     span_id: str
-    span_name: Optional[str] = None
-    field: Optional[str] = None
-    original_value: Optional[Any] = None
-    replayed_value: Optional[Any] = None
+    span_name: str | None = None
+    field: str | None = None
+    original_value: Any | None = None
+    replayed_value: Any | None = None
 
 
 class ReplayCheckpoint(BaseModel):
@@ -36,11 +36,11 @@ class ReplayConfig(BaseModel):
     """Configuration for a single replay run."""
 
     mode: ReplayMode = ReplayMode.FULL
-    max_steps: Optional[int] = None
+    max_steps: int | None = None
     mock_external_calls: bool = False
     capture_checkpoints: bool = False
     freeze_time: bool = True
-    rng_seed: Optional[int] = None
+    rng_seed: int | None = None
 
 
 class ReplayResult(BaseModel):
@@ -48,7 +48,7 @@ class ReplayResult(BaseModel):
 
     replay_id: str = Field(default_factory=generate_span_id)
     original_trace: Trace
-    replayed_trace: Optional[Trace] = None
+    replayed_trace: Trace | None = None
     diffs: list[SpanDiff] = Field(default_factory=list)
     checkpoints: list[ReplayCheckpoint] = Field(default_factory=list)
     deterministic: bool = False
@@ -56,8 +56,8 @@ class ReplayResult(BaseModel):
     mock_mode: bool = False
     config: ReplayConfig = Field(default_factory=ReplayConfig)
     started_at: datetime = Field(default_factory=utcnow)
-    completed_at: Optional[datetime] = None
-    error: Optional[str] = None
+    completed_at: datetime | None = None
+    error: str | None = None
 
     @property
     def succeeded(self) -> bool:
@@ -68,7 +68,7 @@ class ReplayResult(BaseModel):
         return len(self.diffs) > 0
 
     @property
-    def duration_ms(self) -> Optional[float]:
+    def duration_ms(self) -> float | None:
         if self.completed_at is None:
             return None
         return (self.completed_at - self.started_at).total_seconds() * 1000.0

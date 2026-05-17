@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class SpanKind(str, Enum):
+class SpanKind(StrEnum):
     INTERNAL = "internal"
     CLIENT = "client"
     SERVER = "server"
@@ -9,13 +9,13 @@ class SpanKind(str, Enum):
     CONSUMER = "consumer"
 
 
-class SpanStatus(str, Enum):
+class SpanStatus(StrEnum):
     UNSET = "unset"
     OK = "ok"
     ERROR = "error"
 
 
-class EventType(str, Enum):
+class EventType(StrEnum):
     PROMPT = "prompt"
     TOOL_CALL = "tool_call"
     MEMORY_READ = "memory_read"
@@ -24,14 +24,14 @@ class EventType(str, Enum):
     CUSTOM = "custom"
 
 
-class ReplayMode(str, Enum):
+class ReplayMode(StrEnum):
     FULL = "full"
     PARTIAL = "partial"
     STEP = "step"
     MOCK = "mock"
 
 
-class DiffKind(str, Enum):
+class DiffKind(StrEnum):
     ADDED = "added"
     REMOVED = "removed"
     MODIFIED = "modified"

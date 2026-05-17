@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
-from typing import Optional
 
 import aiosqlite
 
@@ -33,7 +31,7 @@ class SQLiteBackend(StorageBackend):
 
     def __init__(self, db_path: str | Path = "replay.db") -> None:
         self._db_path = str(db_path)
-        self._conn: Optional[aiosqlite.Connection] = None
+        self._conn: aiosqlite.Connection | None = None
 
     async def initialize(self) -> None:
         self._conn = await aiosqlite.connect(self._db_path)
@@ -53,7 +51,9 @@ class SQLiteBackend(StorageBackend):
     @property
     def _db(self) -> aiosqlite.Connection:
         if self._conn is None:
-            raise StorageError("Backend not initialized. Use 'async with SQLiteBackend(...)'.")
+            raise StorageError(
+                "Backend not initialized. Use 'async with SQLiteBackend(...)'."
+            )
         return self._conn
 
     async def save_trace(self, trace: Trace) -> None:
@@ -61,7 +61,8 @@ class SQLiteBackend(StorageBackend):
         try:
             await self._db.execute(
                 """
-                INSERT INTO traces (id, root_span_id, metadata, created_at, updated_at, schema_version)
+                INSERT INTO traces
+                    (id, root_span_id, metadata, created_at, updated_at, schema_version)
                 VALUES (?, ?, ?, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET
                     root_span_id   = excluded.root_span_id,
@@ -92,7 +93,7 @@ class SQLiteBackend(StorageBackend):
             await self._db.rollback()
             raise StorageError(f"Failed to save trace {trace.id!r}: {exc}") from exc
 
-    async def get_trace(self, trace_id: str) -> Optional[Trace]:
+    async def get_trace(self, trace_id: str) -> Trace | None:
         cursor = await self._db.execute(
             "SELECT id, root_span_id, metadata, created_at, updated_at, schema_version "
             "FROM traces WHERE id = ?",
@@ -108,25 +109,29 @@ class SQLiteBackend(StorageBackend):
             (trace_id,),
         )
         span_rows = await span_cursor.fetchall()
-        return rows_to_trace(trace_row, span_rows)
+        return rows_to_trace(trace_row, list(span_rows))
 
     async def list_traces(
         self,
         limit: int = 50,
         offset: int = 0,
-        service_name: Optional[str] = None,
+        service_name: str | None = None,
     ) -> list[Trace]:
         if service_name:
             cursor = await self._db.execute(
-                "SELECT id, root_span_id, metadata, created_at, updated_at, schema_version "
-                "FROM traces WHERE json_extract(metadata, '$.service_name') = ? "
-                "ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                "SELECT id, root_span_id, metadata,"
+                " created_at, updated_at, schema_version"
+                " FROM traces"
+                " WHERE json_extract(metadata, '$.service_name') = ?"
+                " ORDER BY created_at DESC LIMIT ? OFFSET ?",
                 (service_name, limit, offset),
             )
         else:
             cursor = await self._db.execute(
-                "SELECT id, root_span_id, metadata, created_at, updated_at, schema_version "
-                "FROM traces ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                "SELECT id, root_span_id, metadata,"
+                " created_at, updated_at, schema_version"
+                " FROM traces"
+                " ORDER BY created_at DESC LIMIT ? OFFSET ?",
                 (limit, offset),
             )
         trace_rows = await cursor.fetchall()
@@ -138,9 +143,7 @@ class SQLiteBackend(StorageBackend):
         return traces
 
     async def delete_trace(self, trace_id: str) -> bool:
-        cursor = await self._db.execute(
-            "DELETE FROM traces WHERE id = ?", (trace_id,)
-        )
+        cursor = await self._db.execute("DELETE FROM traces WHERE id = ?", (trace_id,))
         await self._db.commit()
         return (cursor.rowcount or 0) > 0
 
@@ -152,9 +155,10 @@ class SQLiteBackend(StorageBackend):
     async def save_event(self, event: BaseEvent) -> None:
         try:
             await self._db.execute(
-                "INSERT INTO raw_events (id, trace_id, span_id, event_type, payload, timestamp) "
-                "VALUES (?, ?, ?, ?, ?, ?) "
-                "ON CONFLICT(id) DO NOTHING",
+                "INSERT INTO raw_events"
+                " (id, trace_id, span_id, event_type, payload, timestamp)"
+                " VALUES (?, ?, ?, ?, ?, ?)"
+                " ON CONFLICT(id) DO NOTHING",
                 event_to_row(event),
             )
             await self._db.commit()
@@ -164,7 +168,7 @@ class SQLiteBackend(StorageBackend):
     async def get_events(
         self,
         trace_id: str,
-        span_id: Optional[str] = None,
+        span_id: str | None = None,
     ) -> list[BaseEvent]:
         if span_id:
             cursor = await self._db.execute(

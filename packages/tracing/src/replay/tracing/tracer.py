@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncGenerator, Generator
 from contextlib import asynccontextmanager, contextmanager
-from typing import Any, AsyncGenerator, Generator, Optional
+from typing import Any
 
 from replay.core.enums import SpanKind
 from replay.core.utils import generate_trace_id
@@ -35,8 +36,8 @@ class Tracer:
     def __init__(
         self,
         service_name: str = "unknown",
-        processors: Optional[list[SpanProcessor]] = None,
-        sampler: Optional[Sampler] = None,
+        processors: list[SpanProcessor] | None = None,
+        sampler: Sampler | None = None,
     ) -> None:
         self.service_name = service_name
         self._processor = CompositeSpanProcessor(processors or [])
@@ -55,9 +56,9 @@ class Tracer:
         name: str,
         *,
         kind: SpanKind = SpanKind.INTERNAL,
-        attributes: Optional[dict[str, Any]] = None,
-        trace_id: Optional[str] = None,
-        parent: Optional[LiveSpan] = None,
+        attributes: dict[str, Any] | None = None,
+        trace_id: str | None = None,
+        parent: LiveSpan | None = None,
     ) -> Generator[LiveSpan, None, None]:
         """Start a span as a synchronous context manager."""
         parent_span = parent or get_current_span()
@@ -96,9 +97,9 @@ class Tracer:
         name: str,
         *,
         kind: SpanKind = SpanKind.INTERNAL,
-        attributes: Optional[dict[str, Any]] = None,
-        trace_id: Optional[str] = None,
-        parent: Optional[LiveSpan] = None,
+        attributes: dict[str, Any] | None = None,
+        trace_id: str | None = None,
+        parent: LiveSpan | None = None,
     ) -> AsyncGenerator[LiveSpan, None]:
         """Start a span as an asynchronous context manager."""
         parent_span = parent or get_current_span()
@@ -108,7 +109,7 @@ class Tracer:
             or generate_trace_id()
         )
         if not self._sampler.should_sample(effective_trace_id, name):
-            yield _NoOpSpan(name, effective_trace_id)  # type: ignore[misc]
+            yield _NoOpSpan(name, effective_trace_id)
             return
 
         span = LiveSpan(
@@ -142,8 +143,8 @@ class _NoOpSpan(LiveSpan):
     def set_attribute(self, key: str, value: Any) -> None:
         pass
 
-    def add_event(self, name: str, attributes: Optional[dict[str, Any]] = None) -> None:
+    def add_event(self, name: str, attributes: dict[str, Any] | None = None) -> None:
         pass
 
-    def set_status(self, status: Any, message: Optional[str] = None) -> None:
+    def set_status(self, status: Any, message: str | None = None) -> None:
         pass

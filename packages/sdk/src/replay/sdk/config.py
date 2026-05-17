@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-from typing import Optional
 
 
 class ReplayConfig:
@@ -22,39 +21,37 @@ class ReplayConfig:
 
     def __init__(
         self,
-        storage_url: Optional[str] = None,
-        service_name: Optional[str] = None,
-        enabled: Optional[bool] = None,
-        batch_size: Optional[int] = None,
-        export_timeout_ms: Optional[int] = None,
+        storage_url: str | None = None,
+        service_name: str | None = None,
+        enabled: bool | None = None,
+        batch_size: int | None = None,
+        export_timeout_ms: int | None = None,
         console_export: bool = False,
     ) -> None:
-        self.storage_url: str = (
-            storage_url
-            or os.environ.get("REPLAY_STORAGE_URL", "sqlite:///replay.db")
+        self.storage_url: str = storage_url or os.environ.get(
+            "REPLAY_STORAGE_URL", "sqlite:///replay.db"
         )
-        self.service_name: str = (
-            service_name
-            or os.environ.get("REPLAY_SERVICE_NAME", "default")
+        self.service_name: str = service_name or os.environ.get(
+            "REPLAY_SERVICE_NAME", "default"
         )
         _enabled_env = os.environ.get("REPLAY_ENABLED", "1").lower()
-        self.enabled: bool = enabled if enabled is not None else _enabled_env not in ("0", "false", "no")
-        self.batch_size: int = (
-            batch_size
-            or int(os.environ.get("REPLAY_BATCH_SIZE", "512"))
+        self.enabled: bool = (
+            enabled if enabled is not None else _enabled_env not in ("0", "false", "no")
         )
-        self.export_timeout_ms: int = (
-            export_timeout_ms
-            or int(os.environ.get("REPLAY_EXPORT_TIMEOUT", "5000"))
+        self.batch_size: int = batch_size or int(
+            os.environ.get("REPLAY_BATCH_SIZE", "512")
+        )
+        self.export_timeout_ms: int = export_timeout_ms or int(
+            os.environ.get("REPLAY_EXPORT_TIMEOUT", "5000")
         )
         self.console_export: bool = console_export
 
     def db_path(self) -> str:
         """Extract the file path from a sqlite:// URL."""
         if self.storage_url.startswith("sqlite:///"):
-            return self.storage_url[len("sqlite:///"):]
+            return self.storage_url[len("sqlite:///") :]
         if self.storage_url.startswith("sqlite://"):
-            return self.storage_url[len("sqlite://"):]
+            return self.storage_url[len("sqlite://") :]
         return self.storage_url
 
     def __repr__(self) -> str:

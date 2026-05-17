@@ -1,7 +1,3 @@
-import asyncio
-
-import pytest
-
 from replay.core.models import Span
 from replay.core.utils import generate_span_id, generate_trace_id, utcnow
 from replay.tracing.batch import BatchSpanProcessor

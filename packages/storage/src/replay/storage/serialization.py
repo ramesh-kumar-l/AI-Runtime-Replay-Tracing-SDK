@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from replay.core.enums import EventType, SpanKind, SpanStatus
@@ -18,16 +18,16 @@ def _iso(dt: datetime | None) -> str | None:
 def _parse_dt(s: str | None) -> datetime | None:
     if not s:
         return None
-    from datetime import timezone
     dt = datetime.fromisoformat(s)
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     return dt
 
 
 # ---------------------------------------------------------------------------
 # Span serialisation
 # ---------------------------------------------------------------------------
+
 
 def span_to_row(span: Span) -> tuple[Any, ...]:
     return (
@@ -47,12 +47,19 @@ def span_to_row(span: Span) -> tuple[Any, ...]:
 
 def row_to_span(row: Any) -> Span:
     (
-        sid, trace_id, parent_span_id, name, kind, start_time, end_time,
-        status, status_message, attributes_json, events_json,
+        sid,
+        trace_id,
+        parent_span_id,
+        name,
+        kind,
+        start_time,
+        end_time,
+        status,
+        status_message,
+        attributes_json,
+        events_json,
     ) = row
-    events = [
-        SpanEvent(**e) for e in json.loads(events_json)
-    ]
+    events = [SpanEvent(**e) for e in json.loads(events_json)]
     return Span(
         id=sid,
         trace_id=trace_id,
@@ -72,9 +79,11 @@ def row_to_span(row: Any) -> Span:
 # Trace serialisation
 # ---------------------------------------------------------------------------
 
+
 def trace_to_rows(trace: Trace) -> tuple[tuple[Any, ...], list[tuple[Any, ...]]]:
     """Returns (trace_row, [span_rows])."""
     from replay.core.utils import utcnow
+
     now = utcnow().isoformat()
     trace_row = (
         trace.id,
@@ -89,7 +98,9 @@ def trace_to_rows(trace: Trace) -> tuple[tuple[Any, ...], list[tuple[Any, ...]]]
 
 
 def rows_to_trace(trace_row: Any, span_rows: list[Any]) -> Trace:
-    (tid, root_span_id, metadata_json, created_at, _updated_at, schema_version) = trace_row
+    (tid, root_span_id, metadata_json, created_at, _updated_at, schema_version) = (
+        trace_row
+    )
     metadata = TraceMetadata(**json.loads(metadata_json))
     spans = [row_to_span(r) for r in span_rows]
     return Trace(
@@ -127,5 +138,5 @@ def event_to_row(event: BaseEvent) -> tuple[Any, ...]:
 
 def row_to_event(row: Any) -> BaseEvent:
     (_id, _trace_id, _span_id, event_type_str, payload_json, _timestamp) = row
-    cls = _EVENT_CLASS_MAP.get(event_type_str, BaseEvent)  # type: ignore[type-abstract]
+    cls = _EVENT_CLASS_MAP.get(event_type_str, BaseEvent)
     return cls.model_validate_json(payload_json)

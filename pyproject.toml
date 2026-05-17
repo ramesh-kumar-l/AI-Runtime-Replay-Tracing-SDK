@@ -19,6 +19,19 @@ dev-dependencies = [
     "hatchling>=1.21",
 ]
 
+[tool.uv.sources]
+replay-core = { workspace = true }
+replay-storage = { workspace = true }
+replay-tracing = { workspace = true }
+replay-sdk = { workspace = true }
+replay-replay-engine = { workspace = true }
+replay-cli = { workspace = true }
+replay-otel = { workspace = true }
+replay-security = { workspace = true }
+replay-testing = { workspace = true }
+replay-memory-bank = { workspace = true }
+replay-api-server = { workspace = true }
+
 [tool.uv.workspace]
 members = [
     "packages/core",
@@ -56,7 +69,20 @@ python_version = "3.11"
 strict = true
 namespace_packages = true
 explicit_package_bases = true
-exclude = ["examples/", "benchmarks/", "infra/"]
+mypy_path = [
+    "packages/core/src",
+    "packages/storage/src",
+    "packages/tracing/src",
+    "packages/sdk/src",
+    "packages/replay-engine/src",
+    "packages/cli/src",
+    "packages/otel/src",
+    "packages/security/src",
+    "packages/testing/src",
+    "packages/memory-bank/src",
+    "apps/api-server/src",
+]
+exclude = ["examples/", "benchmarks/", "infra/", ".*/tests/.*"]
 
 # ---------------------------------------------------------------------------
 # Pytest
@@ -64,7 +90,7 @@ exclude = ["examples/", "benchmarks/", "infra/"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["packages", "apps", "tests"]
-addopts = "--tb=short -q"
+addopts = "--tb=short -q --import-mode=importlib"
 
 # ---------------------------------------------------------------------------
 # Coverage

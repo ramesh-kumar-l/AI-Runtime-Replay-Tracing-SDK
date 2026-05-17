@@ -1,9 +1,9 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
+from pydantic import ValidationError
 
-from replay.core.enums import SpanKind, SpanStatus
-from replay.core.models import Span, Trace, TraceMetadata
+from replay.core.models import Span, Trace
 from replay.core.utils import generate_span_id, generate_trace_id, utcnow
 
 
@@ -19,13 +19,14 @@ def make_span(trace_id: str, parent_id: str | None = None, name: str = "test") -
 
 def test_span_frozen() -> None:
     span = make_span("abc" * 10 + "ab")
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         span.name = "changed"  # type: ignore[misc]
 
 
 def test_span_duration_ms() -> None:
     from datetime import timedelta
-    start = datetime(2024, 1, 1, tzinfo=timezone.utc)
+
+    start = datetime(2024, 1, 1, tzinfo=UTC)
     end = start + timedelta(milliseconds=500)
     span = Span(
         id=generate_span_id(),
@@ -75,17 +76,26 @@ def test_trace_get_children() -> None:
     child1 = make_span(trace_id, parent_id=root.id, name="child1")
     child2 = make_span(trace_id, parent_id=root.id, name="child2")
     grandchild = make_span(trace_id, parent_id=child1.id, name="grandchild")
-    trace = Trace(id=trace_id, root_span_id=root.id, spans=[root, child1, child2, grandchild])
+    trace = Trace(
+        id=trace_id, root_span_id=root.id, spans=[root, child1, child2, grandchild]
+    )
     children = trace.get_children(root.id)
     assert {c.id for c in children} == {child1.id, child2.id}
 
 
 def test_trace_duration_ms() -> None:
     from datetime import timedelta
-    start = datetime(2024, 1, 1, tzinfo=timezone.utc)
+
+    start = datetime(2024, 1, 1, tzinfo=UTC)
     end = start + timedelta(seconds=2)
     trace_id = generate_trace_id()
-    root = Span(id=generate_span_id(), trace_id=trace_id, name="root", start_time=start, end_time=end)
+    root = Span(
+        id=generate_span_id(),
+        trace_id=trace_id,
+        name="root",
+        start_time=start,
+        end_time=end,
+    )
     trace = Trace(id=trace_id, root_span_id=root.id, spans=[root])
     assert trace.duration_ms == pytest.approx(2000.0)
 

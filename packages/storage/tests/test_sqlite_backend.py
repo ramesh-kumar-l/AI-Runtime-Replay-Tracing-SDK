@@ -1,7 +1,5 @@
 import asyncio
 
-import pytest
-
 from replay.core.events import PromptEvent, ToolCallEvent
 from replay.core.models import Span, Trace, TraceMetadata
 from replay.core.utils import generate_span_id, generate_trace_id, utcnow
@@ -100,14 +98,29 @@ async def test_get_events_filtered_by_span(backend) -> None:
 
     # Add a second span
     from replay.core.models import Span
-    span_b = Span(id=generate_span_id(), trace_id=trace.id, name="span_b",
-                  start_time=utcnow(), end_time=utcnow())
-    trace = Trace(id=trace.id, root_span_id=span_a_id, spans=[*trace.spans, span_b],
-                  metadata=trace.metadata, created_at=trace.created_at)
+
+    span_b = Span(
+        id=generate_span_id(),
+        trace_id=trace.id,
+        name="span_b",
+        start_time=utcnow(),
+        end_time=utcnow(),
+    )
+    trace = Trace(
+        id=trace.id,
+        root_span_id=span_a_id,
+        spans=[*trace.spans, span_b],
+        metadata=trace.metadata,
+        created_at=trace.created_at,
+    )
     await backend.save_trace(trace)
 
-    await backend.save_event(PromptEvent(trace_id=trace.id, span_id=span_a_id, model="m", prompt="p"))
-    await backend.save_event(ToolCallEvent(trace_id=trace.id, span_id=span_b.id, tool_name="t"))
+    await backend.save_event(
+        PromptEvent(trace_id=trace.id, span_id=span_a_id, model="m", prompt="p")
+    )
+    await backend.save_event(
+        ToolCallEvent(trace_id=trace.id, span_id=span_b.id, tool_name="t")
+    )
 
     only_a = await backend.get_events(trace.id, span_id=span_a_id)
     assert len(only_a) == 1

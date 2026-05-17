@@ -1,8 +1,8 @@
 import pytest
 
 from replay.core.enums import SpanStatus
-from replay.tracing.span import LiveSpan, get_current_span
 from replay.core.utils import generate_trace_id
+from replay.tracing.span import LiveSpan, get_current_span
 
 
 def test_live_span_ends_on_context_exit() -> None:

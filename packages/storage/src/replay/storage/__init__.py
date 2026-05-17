@@ -3,6 +3,6 @@
 from replay.storage.base import StorageBackend
 from replay.storage.sqlite import SQLiteBackend
 
-__all__ = ["StorageBackend", "SQLiteBackend"]
+__all__ = ["SQLiteBackend", "StorageBackend"]
 
 __version__ = "0.1.0"

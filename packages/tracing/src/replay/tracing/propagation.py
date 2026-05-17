@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 from replay.core.context import SpanContext, TraceContext
 
 _TRACEPARENT_VERSION = "00"
@@ -16,8 +14,8 @@ def inject(context: SpanContext, carrier: dict[str, str]) -> None:
     carrier["traceparent"] = context.to_traceparent(_TRACEPARENT_VERSION)
 
 
-def extract(carrier: dict[str, str]) -> Optional[SpanContext]:
-    """Extract a SpanContext from an incoming HTTP header dict. Returns None if absent/invalid."""
+def extract(carrier: dict[str, str]) -> SpanContext | None:
+    """Extract SpanContext from HTTP headers. Returns None if absent or invalid."""
     traceparent = carrier.get("traceparent") or carrier.get("Traceparent")
     if not traceparent:
         return None

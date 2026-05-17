@@ -1,7 +1,6 @@
 from replay.core.enums import SpanStatus
 from replay.core.models import Span
 from replay.tracing.processor import SpanProcessor
-from replay.tracing.span import LiveSpan
 from replay.tracing.tracer import Tracer
 
 
@@ -33,6 +32,7 @@ def test_tracer_nested_spans_parent_child() -> None:
 
 def test_tracer_span_error_status() -> None:
     import pytest
+
     collector = _Collector()
     tracer = Tracer(processors=[collector])
     with pytest.raises(ValueError):

@@ -4,7 +4,9 @@ from replay.tracing.propagation import extract, inject
 
 
 def test_inject_adds_traceparent() -> None:
-    ctx = SpanContext(trace_id=generate_trace_id(), span_id=generate_span_id(), trace_flags=1)
+    ctx = SpanContext(
+        trace_id=generate_trace_id(), span_id=generate_span_id(), trace_flags=1
+    )
     carrier: dict[str, str] = {}
     inject(ctx, carrier)
     assert "traceparent" in carrier
@@ -37,7 +39,9 @@ def test_extract_malformed_header_returns_none() -> None:
 
 
 def test_roundtrip_inject_extract() -> None:
-    original = SpanContext(trace_id=generate_trace_id(), span_id=generate_span_id(), trace_flags=1)
+    original = SpanContext(
+        trace_id=generate_trace_id(), span_id=generate_span_id(), trace_flags=1
+    )
     carrier: dict[str, str] = {}
     inject(original, carrier)
     recovered = extract(carrier)
