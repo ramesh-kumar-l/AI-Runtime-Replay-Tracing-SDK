@@ -5,7 +5,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field, model_validator
 
-from replay.core.enums import SpanKind, SpanStatus
+from replay.core.enums import AgentRole, SpanKind, SpanStatus
 from replay.core.utils import generate_span_id, generate_trace_id, utcnow
 
 
@@ -31,6 +31,8 @@ class Span(BaseModel):
     status_message: str | None = None
     attributes: dict[str, Any] = Field(default_factory=dict)
     events: list[SpanEvent] = Field(default_factory=list)
+    agent_id: str | None = None
+    workflow_id: str | None = None
 
     model_config = {"frozen": True}
 
@@ -52,6 +54,8 @@ class TraceMetadata(BaseModel):
     environment: str | None = None
     host: str | None = None
     tags: dict[str, str] = Field(default_factory=dict)
+    agent_id: str | None = None
+    agent_role: AgentRole | None = None
 
 
 class Trace(BaseModel):

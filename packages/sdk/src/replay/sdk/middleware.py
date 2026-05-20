@@ -18,7 +18,9 @@ _ASGIApp = Callable[[_ASGIScope, _ASGIReceive, _ASGISend], Awaitable[None]]
 class TraceMiddleware:
     """ASGI middleware that creates a root span for each incoming HTTP request.
 
-    Propagates W3C ``traceparent`` headers from upstream callers.
+    Propagates W3C ``traceparent`` and ``baggage`` headers from upstream callers.
+    Baggage entries ``replay-agent-id`` and ``replay-workflow-id`` are automatically
+    recorded as span attributes when present.
 
     Usage with FastAPI::
 
@@ -47,23 +49,33 @@ class TraceMiddleware:
             await self._app(scope, receive, send)
             return
 
-        # Extract W3C traceparent from incoming headers
+        # Extract W3C traceparent + baggage from incoming headers
         headers = dict(scope.get("headers", []))
         carrier = {k.decode(): v.decode() for k, v in headers.items()}
-        remote_ctx = extract(carrier)
+        remote_ctx, baggage = extract(carrier)
 
         method = scope.get("method", "GET")
         path = scope.get("path", "/")
         span_name = f"{method} {path}"
 
+        attrs: dict[str, Any] = {
+            "http.method": method,
+            "http.path": path,
+            "http.scheme": scope.get("scheme", "http"),
+        }
+
+        # Promote baggage agent/workflow IDs to span attributes
+        if baggage.agent_id:
+            attrs["replay.agent_id"] = baggage.agent_id
+        if baggage.workflow_id:
+            attrs["replay.workflow_id"] = baggage.workflow_id
+        if baggage.correlation_id:
+            attrs["replay.correlation_id"] = baggage.correlation_id
+
         async with client.tracer.start_span_async(
             span_name,
             kind=SpanKind.SERVER,
-            attributes={
-                "http.method": method,
-                "http.path": path,
-                "http.scheme": scope.get("scheme", "http"),
-            },
+            attributes=attrs,
         ) as span:
             if remote_ctx:
                 span.set_attribute("http.remote_trace_id", remote_ctx.trace_id)

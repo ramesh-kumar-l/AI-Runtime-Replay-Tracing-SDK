@@ -12,6 +12,8 @@ from api_server.routers.health import router as health_router
 from api_server.routers.replay_router import router as replay_router
 from api_server.routers.spans import router as spans_router
 from api_server.routers.traces import router as traces_router
+from replay.metrics.collector import MetricsCollector
+from replay.metrics.router import create_metrics_router
 from replay.storage.sqlite import SQLiteBackend
 
 
@@ -30,15 +32,20 @@ def create_app(config: ServerConfig | None = None) -> FastAPI:
     app = FastAPI(
         title="Replay API",
         description="AI Runtime Replay + Tracing SDK — HTTP API",
-        version="0.1.0",
+        version="0.2.0",
         lifespan=lifespan,
     )
     app.state.config = cfg
+
+    # Prometheus metrics collector — attached to app state so routers can reach it
+    collector = MetricsCollector(service_name=cfg.service_name)
+    app.state.metrics_collector = collector
 
     app.include_router(health_router)
     app.include_router(traces_router)
     app.include_router(spans_router)
     app.include_router(replay_router)
+    app.include_router(create_metrics_router(collector))
 
     return app
 

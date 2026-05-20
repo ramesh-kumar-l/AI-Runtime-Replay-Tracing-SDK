@@ -1,7 +1,16 @@
 """replay.core — foundational types, schemas, and exceptions for the Replay SDK."""
 
+from replay.core.agent_models import AgentInfo, WorkflowSpanLink, WorkflowTrace
 from replay.core.context import SpanContext, TraceContext
-from replay.core.enums import DiffKind, EventType, ReplayMode, SpanKind, SpanStatus
+from replay.core.enums import (
+    AgentRole,
+    DiffKind,
+    EventType,
+    ReplayMode,
+    SpanKind,
+    SpanStatus,
+    WorkflowStatus,
+)
 from replay.core.events import (
     BaseEvent,
     MemoryEvent,
@@ -29,15 +38,21 @@ from replay.core.replay_models import (
 from replay.core.utils import generate_span_id, generate_trace_id, ms_between, utcnow
 
 __all__ = [  # noqa: RUF022
+    # agent models
+    "AgentInfo",
+    "WorkflowSpanLink",
+    "WorkflowTrace",
     # context
     "SpanContext",
     "TraceContext",
     # enums
+    "AgentRole",
     "DiffKind",
     "EventType",
     "ReplayMode",
     "SpanKind",
     "SpanStatus",
+    "WorkflowStatus",
     # events
     "BaseEvent",
     "MemoryEvent",

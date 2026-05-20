@@ -31,6 +31,10 @@ replay-security = { workspace = true }
 replay-testing = { workspace = true }
 replay-memory-bank = { workspace = true }
 replay-api-server = { workspace = true }
+replay-visualizer = { workspace = true }
+replay-analytics = { workspace = true }
+replay-metrics = { workspace = true }
+replay-clickhouse = { workspace = true }
 
 [tool.uv.workspace]
 members = [
@@ -44,6 +48,10 @@ members = [
     "packages/security",
     "packages/testing",
     "packages/memory-bank",
+    "packages/visualizer",
+    "packages/analytics",
+    "packages/metrics",
+    "packages/clickhouse",
     "apps/api-server",
 ]
 
@@ -80,6 +88,10 @@ mypy_path = [
     "packages/security/src",
     "packages/testing/src",
     "packages/memory-bank/src",
+    "packages/visualizer/src",
+    "packages/analytics/src",
+    "packages/metrics/src",
+    "packages/clickhouse/src",
     "apps/api-server/src",
 ]
 exclude = ["examples/", "benchmarks/", "infra/", ".*/tests/.*"]

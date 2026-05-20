@@ -9,7 +9,18 @@
       "Bash(python -c \"import opentelemetry; print\\(opentelemetry.__version__\\)\")",
       "Bash(python -c \"import fastapi; print\\(fastapi.__version__\\)\")",
       "Bash(python -c \"import typer; print\\(typer.__version__\\)\")",
-      "Bash(python *)"
+      "Bash(python *)",
+      "Bash(uv sync *)",
+      "Bash(uv run *)",
+      "Bash(uv pip *)",
+      "Bash(Get-ChildItem -Path packages,apps -Recurse -Filter \"conftest.py\")",
+      "Bash(Select-Object FullName)",
+      "Bash(grep -v \"^$\")",
+      "Bash(grep -oP \"-->\\\\s+\\\\K[^:]+:\\\\d+\")",
+      "Bash(python3 -c ' *)",
+      "Bash(Get-Content *)",
+      "Bash(pth)",
+      "Bash(editable\" | head -30)"
     ]
   }
 }

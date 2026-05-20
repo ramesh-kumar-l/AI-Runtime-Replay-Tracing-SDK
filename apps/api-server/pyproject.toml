@@ -7,6 +7,8 @@ license = { text = "Apache-2.0" }
 dependencies = [
     "replay-sdk>=0.1.0",
     "replay-replay-engine>=0.1.0",
+    "replay-metrics>=0.2.0",
+    "replay-analytics>=0.2.0",
     "fastapi>=0.100",
     "uvicorn[standard]>=0.23",
     "pydantic-settings>=2.0",

@@ -35,3 +35,19 @@ class DiffKind(StrEnum):
     ADDED = "added"
     REMOVED = "removed"
     MODIFIED = "modified"
+
+
+class AgentRole(StrEnum):
+    ORCHESTRATOR = "orchestrator"
+    WORKER = "worker"
+    EVALUATOR = "evaluator"
+    CRITIC = "critic"
+    TOOL_EXECUTOR = "tool_executor"
+
+
+class WorkflowStatus(StrEnum):
+    PENDING = "pending"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
